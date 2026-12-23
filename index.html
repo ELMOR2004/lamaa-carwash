@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090B10" />
+  <meta name="description" content="لمعة — احجز دور غسيل سيارتك داخل الفرع وتابع حالة الغسيل لحظياً بتذكرة رقمية." />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <title>لمعة | حجز دور غسيل السيارات في الفرع</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ["Cairo", "Segoe UI", "Tahoma", "sans-serif"],
+          },
+          colors: {
+            obsidian: {
+              950: "#07090D",
+              900: "#090B10",
+              850: "#0E121B",
+              800: "#131824",
+              700: "#1C2333",
+            },
+            champagne: {
+              300: "#F0D9A8",
+              400: "#E2C17F",
+              500: "#D4AF6A",
+              600: "#B89049",
+            },
+            ice: {
+              300: "#A5F3FC",
+              400: "#67E8F9",
+              500: "#38BDF8",
+              600: "#0EA5E9",
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      background-color: #090B10;
+      background-image:
+        radial-gradient(circle at 85% 0%, rgba(212, 175, 106, 0.11), transparent 38%),
+        radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.10), transparent 36%);
+      color: #F3F4F6;
+      font-family: "Cairo", "Segoe UI", Tahoma, sans-serif;
+      min-height: 100vh;
+    }
+
+    .glass-card {
+      background: linear-gradient(180deg, rgba(20, 25, 37, 0.92) 0%, rgba(13, 17, 26, 0.96) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    .gold-gradient {
+      background: linear-gradient(135deg, #E7C98B 0%, #D4AF6A 52%, #B58C44 100%);
+    }
+
+    .gold-ring {
+      border-color: rgba(212, 175, 106, 0.85) !important;
+      box-shadow: 0 0 0 1px rgba(212, 175, 106, 0.45), 0 12px 32px rgba(212, 175, 106, 0.14);
+    }
+
+    .ice-glow {
+      text-shadow: 0 0 22px rgba(103, 232, 249, 0.35);
+    }
+
+    .ticket-divider {
+      position: relative;
+      border-top: 2px dashed rgba(255, 255, 255, 0.12);
+    }
+
+    .ticket-divider::before,
+    .ticket-divider::after {
+      content: "";
+      position: absolute;
+      top: -13px;
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background-color: #090B10;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .ticket-divider::before {
+      right: -30px;
+    }
+
+    .ticket-divider::after {
+      left: -30px;
+    }
+
+    .input-obsidian {
+      background-color: #0D111A;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      color: #F9FAFB;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .input-obsidian:focus {
+      outline: none;
+      border-color: #67E8F9;
+      box-shadow: 0 0 0 3px rgba(103, 232, 249, 0.14);
+    }
+
+    .pulse-dot {
+      animation: pulseIce 2s infinite;
+    }
+
+    @keyframes pulseIce {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(103, 232, 249, 0.65);
+      }
+      50% {
+        box-shadow: 0 0 0 8px rgba(103, 232, 249, 0);
+      }
+    }
+
+    .fade-in {
+      animation: fadeIn 0.28s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Hide scrollbar cleanly for horizontal pill lists */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-champagne-500/30 selection:text-champagne-300">
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none space-y-2"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 backdrop-blur-xl bg-obsidian-900/85 border-b border-white/[0.07]">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <button onclick="navigateTo('client')" class="flex items-center gap-3 text-right group">
+        <div class="w-10 h-10 rounded-xl bg-obsidian-800 border border-champagne-500/40 flex items-center justify-center shadow-lg group-hover:border-champagne-400 transition">
+          <svg class="w-6 h-6" viewBox="0 0 48 48" fill="none">
+            <path d="M35 8L37 13L42 15L37 17L35 22L33 17L28 15L33 13L35 8Z" fill="#67E8F9"/>
+            <path d="M8 31C8.6 26.8 11.8 24 16 23L19.6 19.4C21.2 17.8 23.4 17 26.8 17H31C33.8 17 36 18.6 37.4 21.2L39.4 24.6C40.6 25.4 41.4 27 41.4 29V31.6C41.4 32.8 40.4 33.8 39.2 33.8H37C36.6 36.4 34.4 38.4 31.6 38.4C28.8 38.4 26.6 36.4 26.2 33.8H19C18.6 36.4 16.4 38.4 13.6 38.4C10.8 38.4 8.6 36.4 8.2 33.8H6.8C5.6 33.8 4.8 32.8 5 31.6L8 31Z" fill="#D4AF6A"/>
+            <circle cx="13.6" cy="33.6" r="2.2" fill="#090B10"/>
+            <circle cx="31.6" cy="33.6" r="2.2" fill="#090B10"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xl font-black tracking-tight text-champagne-400">لمعة</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-ice-400/10 text-ice-400 border border-ice-400/20">في الفرع</span>
+          </div>
+          <p id="header-branch-name" class="text-[11px] text-slate-400 leading-tight">حجز دور غسيل السيارات</p>
+        </div>
+      </button>
+
+      <!-- Navigation Pills -->
+      <nav class="flex items-center gap-1.5 sm:gap-2">
+        <button id="nav-client" onclick="navigateTo('client')" class="nav-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition">
+          احجز دورك
+        </button>
+        <button id="nav-ticket" onclick="navigateTo('ticket')" class="nav-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition">
+          تذكرتي
+        </button>
+        <button id="nav-admin" onclick="navigateTo('admin')" class="nav-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition">
+          لوحة الفرع
+        </button>
+        <button id="pwa-install-btn" class="hidden px-2.5 py-1.5 rounded-xl text-xs font-bold bg-champagne-500/15 text-champagne-300 border border-champagne-500/35 hover:bg-champagne-500/25 transition">
+          تثبيت
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-5xl mx-auto px-4 pt-5 pb-16">
+    <!-- =================================================================== -->
+    <!-- VIEW 1: CLIENT BOOKING VIEW                                         -->
+    <!-- =================================================================== -->
+    <section id="view-client" class="space-y-6 fade-in">
+      <!-- Hero + Live Queue Banner -->
+      <div class="glass-card rounded-3xl p-5 sm:p-7 relative overflow-hidden">
+        <div class="absolute -top-20 -left-20 w-56 h-56 bg-ice-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -right-16 w-60 h-60 bg-champagne-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="space-y-2.5 max-w-xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-xs text-slate-300">
+              <span class="w-2 h-2 rounded-full bg-ice-400 pulse-dot"></span>
+              <span>حجز دور مباشر داخل الفرع — وصل واغسل بدون انتظار عشوائي</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-black leading-snug text-white">
+              احجز دورك في <span class="text-champagne-400">لمعة</span> وتابع سيارتك لحظة بلحظة
+            </h1>
+            <p id="branch-meta-line" class="text-xs sm:text-sm text-slate-400">
+              يومياً 9:00 صباحاً – 11:00 مساءً
+            </p>
+          </div>
+
+          <!-- Live Queue Metrics -->
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-3 lg:w-[400px] shrink-0">
+            <div class="rounded-2xl bg-obsidian-900/90 border border-white/[0.07] p-3.5 text-center">
+              <div class="text-[11px] text-slate-400 mb-1">في الانتظار</div>
+              <div id="queue-waiting-count" class="text-2xl sm:text-3xl font-black text-ice-400 ice-glow">—</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">سيارة</div>
+            </div>
+            <div class="rounded-2xl bg-obsidian-900/90 border border-white/[0.07] p-3.5 text-center">
+              <div class="text-[11px] text-slate-400 mb-1">الانتظار المتوقع</div>
+              <div id="queue-est-wait" class="text-2xl sm:text-3xl font-black text-champagne-400">—</div>
+              <div id="queue-est-unit" class="text-[10px] text-slate-500 mt-0.5">دقيقة تقريباً</div>
+            </div>
+            <div class="rounded-2xl bg-obsidian-900/90 border border-ice-400/20 p-3.5 text-center">
+              <div class="text-[11px] text-slate-400 mb-1">الدور القادم</div>
+              <div id="queue-next-number" class="text-2xl sm:text-3xl font-black text-ice-300">#—</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">رقم التذكرة</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Currently Washing Strip -->
+        <div class="relative z-10 mt-5 pt-4 border-t border-white/[0.07] flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-slate-400 font-semibold">قيد الغسيل الآن في الفرع:</span>
+            <div id="currently-washing-list" class="flex flex-wrap items-center gap-1.5">
+              <span class="text-slate-500">جاري التحميل...</span>
+            </div>
+          </div>
+          <button onclick="loadQueueStatus(true)" class="inline-flex items-center gap-1.5 text-ice-400 hover:text-ice-300 font-semibold transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+            <span>تحديث الطابور</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Last Active Ticket Shortcut Banner -->
+      <div id="saved-ticket-banner" class="hidden glass-card rounded-2xl p-4 border-ice-400/30 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-ice-400/15 text-ice-400 flex items-center justify-center font-black text-sm">
+            تذكرة
+          </div>
+          <div>
+            <div class="text-sm font-bold text-white">لديك تذكرة محفوظة: <span id="saved-ticket-code-label" class="text-ice-400 font-black"></span></div>
+            <div class="text-xs text-slate-400">اضغط لمتابعة حالة سيارتك في الطابور لحظياً</div>
+          </div>
+        </div>
+        <button onclick="openSavedTicket()" class="px-4 py-2 rounded-xl bg-ice-400/15 hover:bg-ice-400/25 text-ice-300 text-xs font-bold border border-ice-400/30 transition">
+          فتح التذكرة الرقمية
+        </button>
+      </div>
+
+      <!-- Packages + Booking Form Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Step 1: Select Wash Package -->
+        <div class="lg:col-span-6 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-extrabold text-champagne-400 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-champagne-500/15 border border-champagne-500/30 text-champagne-400 text-xs flex items-center justify-center">1</span>
+              اختر باقة الغسيل
+            </h2>
+            <span class="text-xs text-slate-400">الأسعار شاملة الخدمة داخل الفرع</span>
+          </div>
+
+          <div id="services-list" class="space-y-3">
+            <div class="glass-card rounded-2xl p-5 animate-pulse h-28"></div>
+            <div class="glass-card rounded-2xl p-5 animate-pulse h-28"></div>
+          </div>
+        </div>
+
+        <!-- Step 2: Car & Customer Details Form -->
+        <div class="lg:col-span-6">
+          <form id="booking-form" class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-white/[0.07]">
+              <h2 class="text-lg font-extrabold text-champagne-400 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-champagne-500/15 border border-champagne-500/30 text-champagne-400 text-xs flex items-center justify-center">2</span>
+                بيانات السيارة والحجز
+              </h2>
+              <span id="form-selected-badge" class="text-xs font-bold text-ice-400"></span>
+            </div>
+
+            <!-- Selected Service Summary Bar -->
+            <div id="selected-service-summary" class="rounded-2xl bg-obsidian-900/90 border border-champagne-500/25 px-4 py-3 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-[11px] text-slate-400">الباقة المختارة</div>
+                <div id="summary-service-name" class="text-sm font-bold text-white">اختر باقة من القائمة</div>
+              </div>
+              <div class="text-left">
+                <div id="summary-service-price" class="text-base font-black text-champagne-400">—</div>
+                <div id="summary-service-duration" class="text-[11px] text-ice-400">—</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="car-model" class="block text-xs font-bold text-slate-300 mb-1.5">نوع وموديل السيارة *</label>
+                <input id="car-model" name="car_model" type="text" required placeholder="مثال: تويوتا كورولا 2023" class="input-obsidian w-full rounded-xl px-3.5 py-2.5 text-sm" />
+              </div>
+              <div>
+                <label for="plate-number" class="block text-xs font-bold text-slate-300 mb-1.5">رقم اللوحة <span class="text-slate-500 font-normal">(اختياري)</span></label>
+                <input id="plate-number" name="plate_number" type="text" placeholder="مثال: أ ب ج 1234" class="input-obsidian w-full rounded-xl px-3.5 py-2.5 text-sm" />
+              </div>
+            </div>
+
+            <!-- Car Color Picker + Text -->
+            <div>
+              <label for="car-color" class="block text-xs font-bold text-slate-300 mb-1.5">لون السيارة *</label>
+              <div class="flex flex-wrap gap-1.5 mb-2" id="color-chips">
+                <button type="button" data-color="أسود" class="color-chip px-2.5 py-1 rounded-lg text-xs bg-obsidian-900 border border-white/10 hover:border-champagne-400/60 transition flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-zinc-900 border border-white/40"></span>أسود</button>
+                <button type="button" data-color="أبيض" class="color-chip px-2.5 py-1 rounded-lg text-xs bg-obsidian-900 border border-white/10 hover:border-champagne-400/60 transition flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-white"></span>أبيض</button>
+                <button type="button" data-color="فضي" class="color-chip px-2.5 py-1 rounded-lg text-xs bg-obsidian-900 border border-white/10 hover:border-champagne-400/60 transition flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>فضي</button>
+                <button type="button" data-color="رمادي" class="color-chip px-2.5 py-1 rounded-lg text-xs bg-obsidian-900 border border-white/10 hover:border-champagne-400/60 transition flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>رمادي</button>
+                <button type="button" data-color="أزرق" class="color-chip px-2.5 py-1 rounded-lg text-xs bg-obsidian-900 border border-white/10 hover:border-champagne-400/60 transition flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>أزرق</button>
+                <button type="button" data-color="أحمر" class="color-chip px-2.5 py-1 rounded-lg text-xs bg-obsidian-900 border border-white/10 hover:border-champagne-400/60 transition flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>أحمر</button>
+              </div>
+              <input id="car-color" name="car_color" type="text" required placeholder="اختر لوناً أو اكتبه هنا" class="input-obsidian w-full rounded-xl px-3.5 py-2.5 text-sm" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="customer-name" class="block text-xs font-bold text-slate-300 mb-1.5">اسم العميل *</label>
+                <input id="customer-name" name="customer_name" type="text" required placeholder="الاسم بالكامل" class="input-obsidian w-full rounded-xl px-3.5 py-2.5 text-sm" />
+              </div>
+              <div>
+                <label for="customer-phone" class="block text-xs font-bold text-slate-300 mb-1.5">رقم الموبايل *</label>
+                <input id="customer-phone" name="customer_phone" type="tel" required placeholder="010xxxxxxxx" dir="ltr" class="input-obsidian w-full rounded-xl px-3.5 py-2.5 text-sm text-right" />
+              </div>
+            </div>
+
+            <!-- Arrival Time Slots -->
+            <div>
+              <label for="arrival-time" class="block text-xs font-bold text-slate-300 mb-1.5">ميعاد الحضور للفرع *</label>
+              <div id="arrival-slot-chips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1.5"></div>
+              <input id="arrival-time" name="arrival_time" type="text" required value="الآن (حضور فوري)" class="input-obsidian w-full rounded-xl px-3.5 py-2.5 text-sm mt-1" />
+            </div>
+
+            <button id="submit-booking-btn" type="submit" class="w-full py-3.5 rounded-2xl gold-gradient text-obsidian-950 font-black text-base shadow-lg shadow-champagne-500/20 hover:brightness-110 active:scale-[0.99] transition flex items-center justify-center gap-2">
+              <span>تأكيد حجز الدور وإصدار التذكرة</span>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l-5 5 5 5"/>
+              </svg>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: DIGITAL QUEUE TICKET & LOOKUP VIEW                          -->
+    <!-- =================================================================== -->
+    <section id="view-ticket" class="hidden space-y-6 fade-in max-w-2xl mx-auto">
+      <!-- Lookup Box -->
+      <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-3.5">
+        <div>
+          <h2 class="text-lg font-extrabold text-champagne-400">تتبع تذكرة الدور الرقمية</h2>
+          <p class="text-xs text-slate-400 mt-0.5">أدخل كود التذكرة (مثل <span class="text-ice-400 font-bold">LM-1001</span>) أو رقم الموبايل للاستعلام عن حالة سيارتك لحظياً.</p>
+        </div>
+        <form id="ticket-lookup-form" class="flex flex-col sm:flex-row gap-2.5">
+          <input id="lookup-input" type="text" required placeholder="كود التذكرة أو رقم الموبايل..." class="input-obsidian flex-1 rounded-xl px-4 py-3 text-sm" />
+          <button type="submit" class="px-6 py-3 rounded-xl gold-gradient text-obsidian-950 font-black text-sm hover:brightness-110 transition shrink-0">
+            استعلام عن التذكرة
+          </button>
+        </form>
+        <div id="lookup-results-switcher" class="hidden pt-2 flex flex-wrap items-center gap-2"></div>
+      </div>
+
+      <!-- Empty State -->
+      <div id="ticket-empty-state" class="glass-card rounded-3xl p-8 text-center space-y-3">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-ice-400/10 border border-ice-400/20 flex items-center justify-center text-ice-400">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/>
+          </svg>
+        </div>
+        <h3 class="text-base font-bold text-white">لم يتم عرض تذكرة بعد</h3>
+        <p class="text-xs text-slate-400 max-w-sm mx-auto">ابحث بكود التذكرة أو رقم موبايلك بالأعلى، أو احجز دوراً جديداً ليتم إصدار تذكرتك الرقمية فوراً.</p>
+        <button onclick="navigateTo('client')" class="mt-2 px-5 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-champagne-300 text-xs font-bold border border-champagne-500/30 transition">
+          العودة لحجز دور جديد
+        </button>
+      </div>
+
+      <!-- Active Digital Ticket Card -->
+      <div id="ticket-card" class="hidden glass-card rounded-3xl overflow-hidden border border-champagne-500/30">
+        <!-- Gold Accent Top Bar -->
+        <div class="h-1.5 gold-gradient"></div>
+
+        <div class="p-5 sm:p-7 space-y-6">
+          <!-- Ticket Top Header -->
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <div class="inline-flex items-center gap-2 text-xs text-ice-400 font-bold mb-1">
+                <span class="w-2 h-2 rounded-full bg-ice-400 pulse-dot"></span>
+                <span>تذكرة دور رقمية — تحديث مباشر</span>
+              </div>
+              <h3 class="text-xl font-black text-champagne-400">لمعة لغسيل السيارات</h3>
+              <p id="t-queue-date" class="text-xs text-slate-400 mt-0.5"></p>
+            </div>
+            <div class="text-left">
+              <div class="text-[11px] text-slate-400">رقم الدور</div>
+              <div id="t-queue-number" class="text-4xl sm:text-5xl font-black text-ice-400 ice-glow leading-none">#01</div>
+            </div>
+          </div>
+
+          <!-- Status Banner + Stepper -->
+          <div class="rounded-2xl bg-obsidian-900/90 border border-white/[0.08] p-4 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="t-status-badge" class="px-3 py-1 rounded-full text-xs font-extrabold"></span>
+              <span id="t-live-hint" class="text-xs font-semibold text-slate-300"></span>
+            </div>
+
+            <!-- 4-Step Progress Bar -->
+            <div id="t-stepper" class="grid grid-cols-4 gap-2 pt-1"></div>
+          </div>
+
+          <!-- Ticket Code + QR Section -->
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-5 rounded-2xl bg-obsidian-900/70 border border-white/[0.07] p-4">
+            <div class="space-y-2 text-center sm:text-right">
+              <div class="text-xs text-slate-400">كود المتابعة</div>
+              <div id="t-code" class="text-2xl font-black tracking-wider text-white font-mono">LM-1001</div>
+              <div class="flex items-center justify-center sm:justify-start gap-2 pt-1">
+                <button onclick="copyTicketCode()" class="px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-xs font-bold text-ice-300 border border-white/10 transition">
+                  نسخ الكود
+                </button>
+                <button onclick="refreshCurrentTicket(true)" class="px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-xs font-bold text-champagne-300 border border-white/10 transition">
+                  تحديث الحالة
+                </button>
+              </div>
+            </div>
+
+            <!-- QR Code Container -->
+            <div class="flex flex-col items-center gap-1.5">
+              <div id="t-qr-box" class="bg-white p-2.5 rounded-2xl shadow-lg w-[124px] h-[124px] flex items-center justify-center"></div>
+              <span class="text-[10px] text-slate-400">اعرض الكود عند الدخول للفرع</span>
+            </div>
+          </div>
+
+          <!-- Perforated Divider -->
+          <div class="ticket-divider"></div>
+
+          <!-- Ticket Details Grid -->
+          <div class="grid grid-cols-2 gap-3.5 text-sm">
+            <div class="rounded-xl bg-white/[0.03] p-3 border border-white/[0.05]">
+              <div class="text-[11px] text-slate-400">الباقة</div>
+              <div id="t-service-name" class="font-bold text-champagne-300 mt-0.5"></div>
+            </div>
+            <div class="rounded-xl bg-white/[0.03] p-3 border border-white/[0.05]">
+              <div class="text-[11px] text-slate-400">السعر والمدة</div>
+              <div id="t-price-duration" class="font-bold text-white mt-0.5"></div>
+            </div>
+            <div class="rounded-xl bg-white/[0.03] p-3 border border-white/[0.05]">
+              <div class="text-[11px] text-slate-400">السيارة واللون</div>
+              <div id="t-car-info" class="font-bold text-white mt-0.5"></div>
+            </div>
+            <div class="rounded-xl bg-white/[0.03] p-3 border border-white/[0.05]">
+              <div class="text-[11px] text-slate-400">رقم اللوحة</div>
+              <div id="t-plate" class="font-bold text-slate-200 mt-0.5"></div>
+            </div>
+            <div class="rounded-xl bg-white/[0.03] p-3 border border-white/[0.05]">
+              <div class="text-[11px] text-slate-400">العميل</div>
+              <div id="t-customer" class="font-bold text-white mt-0.5"></div>
+            </div>
+            <div class="rounded-xl bg-white/[0.03] p-3 border border-white/[0.05]">
+              <div class="text-[11px] text-slate-400">ميعاد الحضور</div>
+              <div id="t-arrival" class="font-bold text-ice-300 mt-0.5"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: ADMIN / STAFF DASHBOARD (/admin)                            -->
+    <!-- =================================================================== -->
+    <section id="view-admin" class="hidden space-y-6 fade-in">
+      <!-- Admin Login Gate -->
+      <div id="admin-login-box" class="max-w-md mx-auto glass-card rounded-3xl p-6 sm:p-7 space-y-5">
+        <div class="text-center space-y-1.5">
+          <div class="w-12 h-12 mx-auto rounded-2xl bg-champagne-500/15 border border-champagne-500/35 flex items-center justify-center text-champagne-400">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+            </svg>
+          </div>
+          <h2 class="text-xl font-black text-champagne-400">لوحة تحكم فرع لمعة</h2>
+          <p class="text-xs text-slate-400">سجّل الدخول لإدارة طابور اليوم وتحديث حالات الغسيل والباقات.</p>
+        </div>
+
+        <form id="admin-login-form" class="space-y-3.5">
+          <div>
+            <label for="admin-username" class="block text-xs font-bold text-slate-300 mb-1.5">اسم المستخدم</label>
+            <input id="admin-username" type="text" required value="admin" class="input-obsidian w-full rounded-xl px-4 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label for="admin-password" class="block text-xs font-bold text-slate-300 mb-1.5">كلمة المرور</label>
+            <input id="admin-password" type="password" required placeholder="••••••••" class="input-obsidian w-full rounded-xl px-4 py-2.5 text-sm" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl gold-gradient text-obsidian-950 font-black text-sm hover:brightness-110 transition">
+            دخول إلى لوحة التحكم
+          </button>
+        </form>
+
+        <div class="rounded-xl bg-white/[0.03] border border-white/[0.06] p-3 text-[11px] text-slate-400 text-center">
+          بيانات الدخول الافتراضية للـ MVP:
+          <span class="text-ice-400 font-bold font-mono">admin</span> /
+          <span class="text-champagne-300 font-bold font-mono">lamaa1234</span>
+        </div>
+      </div>
+
+      <!-- Authenticated Admin Dashboard -->
+      <div id="admin-dashboard" class="hidden space-y-6">
+        <!-- Admin Header Bar -->
+        <div class="glass-card rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-lg sm:text-xl font-black text-champagne-400">لوحة إدارة الطابور والفرع</h2>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-ice-400/15 text-ice-400 border border-ice-400/25">مباشر</span>
+            </div>
+            <p id="admin-welcome-line" class="text-xs text-slate-400 mt-0.5">مرحباً بك في لوحة التحكم</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="admin-date-picker" type="date" class="input-obsidian rounded-xl px-3 py-2 text-xs font-bold" />
+            <button onclick="loadAdminBookings(true)" class="px-3.5 py-2 rounded-xl bg-ice-400/15 hover:bg-ice-400/25 text-ice-300 border border-ice-400/30 text-xs font-bold transition">
+              تحديث
+            </button>
+            <button onclick="adminLogout()" class="px-3.5 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-300 border border-red-500/25 text-xs font-bold transition">
+              تسجيل خروج
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Summary Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div class="glass-card rounded-2xl p-4">
+            <div class="text-xs text-slate-400">في الانتظار</div>
+            <div id="kpi-waiting" class="text-2xl font-black text-ice-400 mt-1">0</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <div class="text-xs text-slate-400">قيد الغسيل</div>
+            <div id="kpi-washing" class="text-2xl font-black text-sky-400 mt-1">0</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <div class="text-xs text-slate-400">جاهزة للاستلام</div>
+            <div id="kpi-ready" class="text-2xl font-black text-champagne-400 mt-1">0</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <div class="text-xs text-slate-400">تم التسليم</div>
+            <div id="kpi-delivered" class="text-2xl font-black text-emerald-400 mt-1">0</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4 col-span-2 sm:col-span-1 border-champagne-500/25">
+            <div class="text-xs text-slate-400">إيرادات اليوم</div>
+            <div id="kpi-revenue" class="text-2xl font-black text-champagne-300 mt-1">0</div>
+          </div>
+        </div>
+
+        <!-- Admin Sub-navigation Tabs -->
+        <div class="flex flex-wrap gap-2 border-b border-white/[0.08] pb-3">
+          <button id="atab-queue" onclick="switchAdminTab('queue')" class="admin-tab-btn px-4 py-2 rounded-xl text-sm font-bold transition">
+            طابور اليوم
+          </button>
+          <button id="atab-services" onclick="switchAdminTab('services')" class="admin-tab-btn px-4 py-2 rounded-xl text-sm font-bold transition">
+            إدارة الباقات والأسعار
+          </button>
+          <button id="atab-settings" onclick="switchAdminTab('settings')" class="admin-tab-btn px-4 py-2 rounded-xl text-sm font-bold transition">
+            إعدادات الفرع
+          </button>
+        </div>
+
+        <!-- Admin Tab 1: Queue List -->
+        <div id="admin-panel-queue" class="space-y-4">
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1" id="admin-status-filters">
+            <button data-filter="active" class="filter-pill px-3.5 py-1.5 rounded-xl text-xs font-bold transition">النشطة</button>
+            <button data-filter="all" class="filter-pill px-3.5 py-1.5 rounded-xl text-xs font-bold transition">الكل</button>
+            <button data-filter="waiting" class="filter-pill px-3.5 py-1.5 rounded-xl text-xs font-bold transition">في الانتظار</button>
+            <button data-filter="washing" class="filter-pill px-3.5 py-1.5 rounded-xl text-xs font-bold transition">قيد الغسيل</button>
+            <button data-filter="ready" class="filter-pill px-3.5 py-1.5 rounded-xl text-xs font-bold transition">جاهزة للاستلام</button>
+            <button data-filter="delivered" class="filter-pill px-3.5 py-1.5 rounded-xl text-xs font-bold transition">تم التسليم</button>
+            <button data-filter="cancelled" class="filter-pill px-3.5 py-1.5 rounded-xl text-xs font-bold transition">ملغية</button>
+          </div>
+
+          <div id="admin-bookings-list" class="space-y-3"></div>
+        </div>
+
+        <!-- Admin Tab 2: Services Management -->
+        <div id="admin-panel-services" class="hidden space-y-5">
+          <form id="service-form" class="glass-card rounded-3xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 id="service-form-title" class="text-base font-extrabold text-champagne-400">إضافة باقة غسيل جديدة</h3>
+              <button id="service-cancel-edit" type="button" onclick="resetServiceForm()" class="hidden text-xs text-slate-400 hover:text-white">
+                إلغاء التعديل
+              </button>
+            </div>
+            <input type="hidden" id="svc-id" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-300 mb-1">اسم الباقة *</label>
+                <input id="svc-name" type="text" required placeholder="مثال: غسيل بالبخار + تعقيم" class="input-obsidian w-full rounded-xl px-3.5 py-2.5 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">السعر *</label>
+                <input id="svc-price" type="number" min="1" required placeholder="250" class="input-obsidian w-full rounded-xl px-3.5 py-2.5 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">المدة (دقيقة) *</label>
+                <input id="svc-duration" type="number" min="5" required placeholder="30" class="input-obsidian w-full rounded-xl px-3.5 py-2.5 text-sm" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-300 mb-1">وصف الباقة</label>
+                <input id="svc-desc" type="text" placeholder="تفاصيل الخدمة المشمولة في الباقة..." class="input-obsidian w-full rounded-xl px-3.5 py-2.5 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">شارة مميزة (اختياري)</label>
+                <input id="svc-badge" type="text" placeholder="مثال: الأكثر طلباً" class="input-obsidian w-full rounded-xl px-3.5 py-2.5 text-sm" />
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                <input id="svc-active" type="checkbox" checked class="w-4 h-4 accent-amber-400 rounded" />
+                <span>الباقة مفعّلة وظاهرة للعملاء</span>
+              </label>
+              <button id="svc-submit-btn" type="submit" class="px-6 py-2.5 rounded-xl gold-gradient text-obsidian-950 font-black text-sm hover:brightness-110 transition">
+                إضافة الباقة
+              </button>
+            </div>
+          </form>
+
+          <div id="admin-services-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+        </div>
+
+        <!-- Admin Tab 3: Branch Settings -->
+        <div id="admin-panel-settings" class="hidden">
+          <form id="settings-form" class="glass-card rounded-3xl p-5 sm:p-6 space-y-4 max-w-xl">
+            <h3 class="text-base font-extrabold text-champagne-400">إعدادات الفرع وحساب وقت الانتظار</h3>
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">اسم الفرع</label>
+              <input id="set-branch-name" type="text" required class="input-obsidian w-full rounded-xl px-3.5 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">العنوان</label>
+              <input id="set-branch-address" type="text" class="input-obsidian w-full rounded-xl px-3.5 py-2.5 text-sm" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-300 mb-1">مواعيد العمل</label>
+                <input id="set-working-hours" type="text" class="input-obsidian w-full rounded-xl px-3.5 py-2.5 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">عدد حارات الغسيل</label>
+                <input id="set-active-bays" type="number" min="1" max="20" required class="input-obsidian w-full rounded-xl px-3.5 py-2.5 text-sm" />
+              </div>
+            </div>
+            <button type="submit" class="px-6 py-2.5 rounded-xl gold-gradient text-obsidian-950 font-black text-sm hover:brightness-110 transition">
+              حفظ الإعدادات
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Subtle Footer -->
+  <footer class="border-t border-white/[0.06] py-6 text-center text-xs text-slate-500">
+    <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>© <span id="footer-year"></span> <strong class="text-champagne-400">لمعة</strong> — نظام حجز أدوار غسيل السيارات في الفرع</span>
+      <button onclick="navigateTo('admin')" class="text-slate-400 hover:text-ice-400 transition">دخول طاقم الفرع (/admin)</button>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // Application State
+    // =========================================================================
+    const state = {
+      view: "client",
+      services: [],
+      selectedServiceId: null,
+      currency: "ج.م",
+      currentTicket: null,
+      adminToken: localStorage.getItem("lamaa_admin_token") || "",
+      adminUser: null,
+      adminTab: "queue",
+      adminFilter: "active",
+      adminServices: [],
+      timers: {
+        queue: null,
+        ticket: null,
+        admin: null,
+      },
+    };
+
+    const STATUS_META = {
+      waiting: {
+        label: "في الانتظار",
+        badgeClass: "bg-ice-400/15 text-ice-300 border border-ice-400/30",
+        stepIndex: 0,
+      },
+      washing: {
+        label: "قيد الغسيل",
+        badgeClass: "bg-sky-500/20 text-sky-300 border border-sky-400/40",
+        stepIndex: 1,
+      },
+      ready: {
+        label: "جاهزة للاستلام",
+        badgeClass: "bg-champagne-500/20 text-champagne-300 border border-champagne-400/45",
+        stepIndex: 2,
+      },
+      delivered: {
+        label: "تم التسليم",
+        badgeClass: "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30",
+        stepIndex: 3,
+      },
+      cancelled: {
+        label: "ملغي",
+        badgeClass: "bg-red-500/15 text-red-300 border border-red-500/30",
+        stepIndex: -1,
+      },
+    };
+
+    // =========================================================================
+    // Utilities
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function padQueue(num) {
+      return `#${String(num).padStart(2, "0")}`;
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const styles = {
+        success: "bg-obsidian-800 border-champagne-500/50 text-champagne-300",
+        error: "bg-obsidian-800 border-red-500/50 text-red-300",
+        info: "bg-obsidian-800 border-ice-400/40 text-ice-300",
+      };
+      toast.className = `pointer-events-auto rounded-2xl border px-4 py-3 text-xs sm:text-sm font-bold shadow-2xl fade-in ${styles[type] || styles.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transition = "opacity 0.25s ease";
+        setTimeout(() => toast.remove(), 260);
+      }, 3200);
+    }
+
+    async function apiFetch(url, options = {}) {
+      const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
+      if (options.auth && state.adminToken) {
+        headers["Authorization"] = `Bearer ${state.adminToken}`;
+      }
+      const res = await fetch(url, { ...options, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (res.status === 401 && options.auth) {
+          clearAdminSession();
+        }
+        throw new Error(data.detail || "حدث خطأ غير متوقع، حاول مرة أخرى.");
+      }
+      return data;
+    }
+
+    // =========================================================================
+    // Routing & View Switching
+    // =========================================================================
+    function navigateTo(view, { ticketCode = null, push = true } = {}) {
+      state.view = view;
+
+      document.getElementById("view-client").classList.toggle("hidden", view !== "client");
+      document.getElementById("view-ticket").classList.toggle("hidden", view !== "ticket");
+      document.getElementById("view-admin").classList.toggle("hidden", view !== "admin");
+
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.className = "nav-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition text-slate-300 hover:text-white hover:bg-white/[0.06]";
+      });
+      const activeBtn = document.getElementById(`nav-${view}`);
+      if (activeBtn) {
+        activeBtn.className = "nav-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition bg-champagne-500/15 text-champagne-300 border border-champagne-500/35";
+      }
+
+      if (push) {
+        let targetPath = "/";
+        if (view === "admin") targetPath = "/admin";
+        else if (view === "ticket" && ticketCode) targetPath = `/ticket/${encodeURIComponent(ticketCode)}`;
+        else if (view === "ticket") targetPath = "/#ticket";
+        if (window.location.pathname + window.location.hash !== targetPath) {
+          history.pushState({ view, ticketCode }, "", targetPath);
+        }
+      }
+
+      // Stop inactive pollers
+      clearInterval(state.timers.queue);
+      clearInterval(state.timers.ticket);
+      clearInterval(state.timers.admin);
+
+      if (view === "client") {
+        loadQueueStatus();
+        loadServices();
+        checkSavedTicketBanner();
+        state.timers.queue = setInterval(() => loadQueueStatus(), 15000);
+      } else if (view === "ticket") {
+        const codeToLoad = ticketCode || state.currentTicket?.ticket_code || localStorage.getItem("lamaa_last_ticket");
+        if (codeToLoad) {
+          loadTicketByCode(codeToLoad);
+        }
+        state.timers.ticket = setInterval(() => {
+          if (state.currentTicket && ["waiting", "washing", "ready"].includes(state.currentTicket.status)) {
+            refreshCurrentTicket(false);
+          }
+        }, 8000);
+      } else if (view === "admin") {
+        initAdminView();
+      }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function syncFromLocation() {
+      const path = window.location.pathname;
+      if (path.startsWith("/admin")) {
+        navigateTo("admin", { push: false });
+      } else if (path.startsWith("/ticket/")) {
+        const code = decodeURIComponent(path.replace("/ticket/", "").trim());
+        navigateTo("ticket", { ticketCode: code, push: false });
+      } else if (window.location.hash === "#ticket") {
+        navigateTo("ticket", { push: false });
+      } else {
+        navigateTo("client", { push: false });
+      }
+    }
+
+    window.addEventListener("popstate", syncFromLocation);
+
+    // =========================================================================
+    // Client View: Services, Queue & Booking
+    // =========================================================================
+    async function loadQueueStatus(manual = false) {
+      try {
+        const data = await apiFetch("/api/queue/status");
+        state.currency = data.branch?.currency || state.currency;
+
+        document.getElementById("queue-waiting-count").textContent = data.waiting_count;
+        document.getElementById("queue-next-number").textContent = padQueue(data.next_queue_number);
+
+        const waitEl = document.getElementById("queue-est-wait");
+        const unitEl = document.getElementById("queue-est-unit");
+        if (data.estimated_wait_minutes === 0) {
+          waitEl.textContent = "فوري";
+          unitEl.textContent = "حارة غسيل متاحة الآن";
+        } else {
+          waitEl.textContent = `~${data.estimated_wait_minutes}`;
+          unitEl.textContent = "دقيقة تقريباً";
+        }
+
+        if (data.branch) {
+          document.getElementById("header-branch-name").textContent = data.branch.branch_name;
+          document.getElementById("branch-meta-line").textContent =
+            `${data.branch.branch_address} • ${data.branch.working_hours}`;
+        }
+
+        const washContainer = document.getElementById("currently-washing-list");
+        if (data.currently_washing && data.currently_washing.length > 0) {
+          washContainer.innerHTML = data.currently_washing
+            .map(
+              (c) => `
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-ice-400/10 border border-ice-400/25 text-ice-300 font-bold">
+                <span>${padQueue(c.queue_number)}</span>
+                <span class="text-slate-300 font-normal">${escapeHtml(c.car_model)}</span>
+              </span>`
+            )
+            .join("");
+        } else {
+          washContainer.innerHTML = `<span class="text-emerald-400 font-semibold">المغسلة متاحة الآن — ادخل فور وصولك</span>`;
+        }
+
+        if (manual) showToast("تم تحديث حالة الطابور", "info");
+      } catch (err) {
+        if (manual) showToast(err.message, "error");
+      }
+    }
+
+    async function loadServices() {
+      try {
+        const data = await apiFetch("/api/services");
+        state.currency = data.currency || "ج.م";
+        state.services = data.services || [];
+
+        if (!state.selectedServiceId && state.services.length > 0) {
+          // Prefer "الأكثر طلباً" or first service
+          const featured = state.services.find((s) => s.badge && s.badge.includes("الأكثر")) || state.services[0];
+          state.selectedServiceId = featured.id;
+        }
+        renderServices();
+      } catch (err) {
+        showToast("تعذر تحميل الباقات: " + err.message, "error");
+      }
+    }
+
+    function renderServices() {
+      const container = document.getElementById("services-list");
+      if (state.services.length === 0) {
+        container.innerHTML = `<div class="glass-card rounded-2xl p-6 text-center text-sm text-slate-400">لا توجد باقات متاحة حالياً.</div>`;
+        return;
+      }
+
+      container.innerHTML = state.services
+        .map((svc) => {
+          const isSelected = svc.id === state.selectedServiceId;
+          return `
+            <button type="button" onclick="selectService(${svc.id})"
+              class="w-full text-right glass-card rounded-2xl p-4 sm:p-5 transition hover:border-champagne-500/45 ${isSelected ? "gold-ring bg-obsidian-800/95" : ""}">
+              <div class="flex items-start justify-between gap-3">
+                <div class="space-y-1.5">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-base font-extrabold ${isSelected ? "text-champagne-300" : "text-white"}">${escapeHtml(svc.name)}</span>
+                    ${
+                      svc.badge
+                        ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-champagne-500/15 text-champagne-300 border border-champagne-500/30">${escapeHtml(svc.badge)}</span>`
+                        : ""
+                    }
+                  </div>
+                  <p class="text-xs text-slate-400 leading-relaxed">${escapeHtml(svc.description)}</p>
+                </div>
+
+                <div class="text-left shrink-0 space-y-1">
+                  <div class="text-lg font-black text-champagne-400 whitespace-nowrap">${svc.price} <span class="text-xs font-bold">${escapeHtml(state.currency)}</span></div>
+                  <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-ice-400/10 text-ice-400 text-[11px] font-bold">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span>${svc.duration_minutes} د</span>
+                  </div>
+                </div>
+              </div>
+              <div class="mt-3 pt-2.5 border-t border-white/[0.06] flex items-center justify-between text-[11px]">
+                <span class="${isSelected ? "text-champagne-400 font-bold" : "text-slate-500"}">
+                  ${isSelected ? "✓ تم اختيار هذه الباقة" : "اضغط للاختيار"}
+                </span>
+                <span class="w-4 h-4 rounded-full border flex items-center justify-center ${isSelected ? "border-champagne-400 bg-champagne-400 text-obsidian-950" : "border-white/20"}">
+                  ${isSelected ? "✓" : ""}
+                </span>
+              </div>
+            </button>`;
+        })
+        .join("");
+
+      updateSelectedServiceSummary();
+    }
+
+    function selectService(id) {
+      state.selectedServiceId = id;
+      renderServices();
+    }
+
+    function updateSelectedServiceSummary() {
+      const svc = state.services.find((s) => s.id === state.selectedServiceId);
+      if (!svc) return;
+      document.getElementById("summary-service-name").textContent = svc.name;
+      document.getElementById("summary-service-price").textContent = `${svc.price} ${state.currency}`;
+      document.getElementById("summary-service-duration").textContent = `المدة المتوقعة: ${svc.duration_minutes} دقيقة`;
+      document.getElementById("form-selected-badge").textContent = `${svc.duration_minutes} دقيقة`;
+    }
+
+    function buildArrivalSlots() {
+      const container = document.getElementById("arrival-slot-chips");
+      const now = new Date();
+      const slots = ["الآن (حضور فوري)"];
+
+      // Round up to next 30-minute slot
+      const slotTime = new Date(now.getTime());
+      const mins = slotTime.getMinutes();
+      slotTime.setMinutes(mins < 30 ? 30 : 60, 0, 0);
+
+      for (let i = 0; i < 6; i++) {
+        const h24 = slotTime.getHours();
+        const m = String(slotTime.getMinutes()).padStart(2, "0");
+        const period = h24 >= 12 ? "م" : "ص";
+        const h12 = h24 % 12 || 12;
+        slots.push(`${h12}:${m} ${period}`);
+        slotTime.setMinutes(slotTime.getMinutes() + 30);
+      }
+
+      container.innerHTML = slots
+        .map(
+          (slot, idx) => `
+          <button type="button" data-slot="${escapeHtml(slot)}"
+            class="slot-chip shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+              idx === 0
+                ? "bg-ice-400/15 text-ice-300 border-ice-400/40"
+                : "bg-obsidian-900 text-slate-300 border-white/10 hover:border-ice-400/40"
+            }">
+            ${escapeHtml(slot)}
+          </button>`
+        )
+        .join("");
+
+      container.querySelectorAll(".slot-chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.getElementById("arrival-time").value = btn.dataset.slot;
+          container.querySelectorAll(".slot-chip").forEach((b) => {
+            b.className = "slot-chip shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-obsidian-900 text-slate-300 border-white/10 hover:border-ice-400/40";
+          });
+          btn.className = "slot-chip shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-ice-400/15 text-ice-300 border-ice-400/40";
+        });
+      });
+    }
+
+    function setupColorChips() {
+      document.querySelectorAll(".color-chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.getElementById("car-color").value = btn.dataset.color;
+          document.querySelectorAll(".color-chip").forEach((b) => b.classList.remove("border-champagne-400", "text-champagne-300"));
+          btn.classList.add("border-champagne-400", "text-champagne-300");
+        });
+      });
+    }
+
+    function checkSavedTicketBanner() {
+      const saved = localStorage.getItem("lamaa_last_ticket");
+      const banner = document.getElementById("saved-ticket-banner");
+      if (saved) {
+        document.getElementById("saved-ticket-code-label").textContent = saved;
+        banner.classList.remove("hidden");
+      } else {
+        banner.classList.add("hidden");
+      }
+    }
+
+    function openSavedTicket() {
+      const saved = localStorage.getItem("lamaa_last_ticket");
+      if (saved) navigateTo("ticket", { ticketCode: saved });
+    }
+
+    document.getElementById("booking-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!state.selectedServiceId) {
+        showToast("يرجى اختيار باقة غسيل أولاً.", "error");
+        return;
+      }
+
+      const btn = document.getElementById("submit-booking-btn");
+      btn.disabled = true;
+      btn.classList.add("opacity-70");
+
+      try {
+        const payload = {
+          service_id: state.selectedServiceId,
+          car_model: document.getElementById("car-model").value.trim(),
+          car_color: document.getElementById("car-color").value.trim(),
+          plate_number: document.getElementById("plate-number").value.trim(),
+          customer_name: document.getElementById("customer-name").value.trim(),
+          customer_phone: document.getElementById("customer-phone").value.trim(),
+          arrival_time: document.getElementById("arrival-time").value.trim(),
+        };
+
+        const data = await apiFetch("/api/bookings", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        });
+
+        state.currency = data.currency || state.currency;
+        state.currentTicket = data.booking;
+        localStorage.setItem("lamaa_last_ticket", data.booking.ticket_code);
+
+        showToast(`تم حجز دورك بنجاح! رقم الدور ${padQueue(data.booking.queue_number)}`, "success");
+        e.target.reset();
+        document.getElementById("arrival-time").value = "الآن (حضور فوري)";
+
+        navigateTo("ticket", { ticketCode: data.booking.ticket_code });
+        renderTicket(data.booking);
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove("opacity-70");
+      }
+    });
+
+    // =========================================================================
+    // Ticket View & QR Renderer
+    // =========================================================================
+    async function loadTicketByCode(code) {
+      try {
+        const data = await apiFetch(`/api/tickets/${encodeURIComponent(code)}`);
+        state.currency = data.currency || state.currency;
+        state.currentTicket = data.booking;
+        localStorage.setItem("lamaa_last_ticket", data.booking.ticket_code);
+        document.getElementById("lookup-input").value = data.booking.ticket_code;
+        renderTicket(data.booking);
+      } catch (err) {
+        document.getElementById("ticket-card").classList.add("hidden");
+        document.getElementById("ticket-empty-state").classList.remove("hidden");
+        showToast(err.message, "error");
+      }
+    }
+
+    async function refreshCurrentTicket(manual = false) {
+      if (!state.currentTicket) return;
+      try {
+        const data = await apiFetch(`/api/tickets/${encodeURIComponent(state.currentTicket.ticket_code)}`);
+        state.currentTicket = data.booking;
+        renderTicket(data.booking);
+        if (manual) showToast("تم تحديث حالة التذكرة", "info");
+      } catch (err) {
+        if (manual) showToast(err.message, "error");
+      }
+    }
+
+    function renderQrCode(text) {
+      const box = document.getElementById("t-qr-box");
+      try {
+        if (typeof window.qrcode === "function") {
+          const qr = window.qrcode(0, "M");
+          qr.addData(text);
+          qr.make();
+          box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+          const svg = box.querySelector("svg");
+          if (svg) {
+            svg.style.width = "104px";
+            svg.style.height = "104px";
+          }
+          return;
+        }
+      } catch (_) {}
+      // Offline/fallback crisp SVG code block
+      box.innerHTML = `<div class="text-obsidian-950 font-mono text-xs font-black text-center leading-tight">${escapeHtml(
+        state.currentTicket?.ticket_code || ""
+      )}</div>`;
+    }
+
+    function renderTicket(b) {
+      document.getElementById("ticket-empty-state").classList.add("hidden");
+      document.getElementById("ticket-card").classList.remove("hidden");
+
+      const meta = STATUS_META[b.status] || STATUS_META.waiting;
+      document.getElementById("t-queue-number").textContent = padQueue(b.queue_number);
+      document.getElementById("t-queue-date").textContent = `تاريخ الحجز: ${b.queue_date}`;
+      document.getElementById("t-code").textContent = b.ticket_code;
+
+      const badge = document.getElementById("t-status-badge");
+      badge.className = `px-3 py-1 rounded-full text-xs font-extrabold ${meta.badgeClass}`;
+      badge.textContent = meta.label;
+
+      // Live hint text
+      const hint = document.getElementById("t-live-hint");
+      if (b.status === "waiting") {
+        hint.textContent =
+          b.cars_ahead === 0
+            ? `سيارتك هي التالية في الدور • الوقت المتوقع ~${b.estimated_wait_minutes || 5} د`
+            : `أمامك ${b.cars_ahead} سيارة في الانتظار • الوقت المتوقع ~${b.estimated_wait_minutes} د`;
+      } else if (b.status === "washing") {
+        hint.textContent = `سيارتك داخل حارة الغسيل الآن (~${b.estimated_wait_minutes} د متبقية)`;
+      } else if (b.status === "ready") {
+        hint.textContent = "سيارتك لامعة وجاهزة للاستلام في الفرع الآن ✨";
+      } else if (b.status === "delivered") {
+        hint.textContent = "شكراً لزيارتك لمعة — نتمنى لك قيادة آمنة ✨";
+      } else {
+        hint.textContent = "تم إلغاء هذا الحجز";
+      }
+
+      // 4-step progress stepper
+      const steps = [
+        { key: "waiting", label: "في الانتظار" },
+        { key: "washing", label: "قيد الغسيل" },
+        { key: "ready", label: "جاهزة للاستلام" },
+        { key: "delivered", label: "تم التسليم" },
+      ];
+      const stepper = document.getElementById("t-stepper");
+      if (b.status === "cancelled") {
+        stepper.innerHTML = `<div class="col-span-4 text-center py-2 rounded-xl bg-red-500/10 border border-red-500/20 text-xs font-bold text-red-300">تم إلغاء هذه التذكرة</div>`;
+      } else {
+        stepper.innerHTML = steps
+          .map((st, idx) => {
+            const done = idx < meta.stepIndex;
+            const active = idx === meta.stepIndex;
+            const barClass = active
+              ? "bg-ice-400 shadow-[0_0_12px_rgba(103,232,249,0.65)]"
+              : done
+              ? "bg-champagne-400"
+              : "bg-white/10";
+            const textClass = active
+              ? "text-ice-300 font-extrabold"
+              : done
+              ? "text-champagne-300 font-bold"
+              : "text-slate-500";
+            return `
+              <div class="space-y-1.5">
+                <div class="h-1.5 rounded-full transition-all ${barClass}"></div>
+                <div class="text-[10px] sm:text-[11px] text-center ${textClass}">${st.label}</div>
+              </div>`;
+          })
+          .join("");
+      }
+
+      // Details grid
+      document.getElementById("t-service-name").textContent = b.service_name;
+      document.getElementById("t-price-duration").textContent = `${b.service_price} ${state.currency} • ${b.service_duration} دقيقة`;
+      document.getElementById("t-car-info").textContent = `${b.car_model} (${b.car_color})`;
+      document.getElementById("t-plate").textContent = b.plate_number || "غير مسجلة";
+      document.getElementById("t-customer").textContent = `${b.customer_name} • ${b.customer_phone}`;
+      document.getElementById("t-arrival").textContent = b.arrival_time;
+
+      const ticketUrl = `${window.location.origin}/ticket/${encodeURIComponent(b.ticket_code)}`;
+      renderQrCode(ticketUrl);
+    }
+
+    function copyTicketCode() {
+      if (!state.currentTicket) return;
+      navigator.clipboard
+        ?.writeText(state.currentTicket.ticket_code)
+        .then(() => showToast(`تم نسخ الكود ${state.currentTicket.ticket_code}`, "success"))
+        .catch(() => showToast(state.currentTicket.ticket_code, "info"));
+    }
+
+    document.getElementById("ticket-lookup-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const q = document.getElementById("lookup-input").value.trim();
+      if (!q) return;
+
+      try {
+        const data = await apiFetch(`/api/tickets/lookup?q=${encodeURIComponent(q)}`);
+        state.currency = data.currency || state.currency;
+        const tickets = data.tickets || [];
+        if (tickets.length === 0) {
+          showToast("لم يتم العثور على تذاكر مطابقة.", "error");
+          return;
+        }
+
+        state.currentTicket = tickets[0];
+        localStorage.setItem("lamaa_last_ticket", tickets[0].ticket_code);
+        renderTicket(tickets[0]);
+
+        const switcher = document.getElementById("lookup-results-switcher");
+        if (tickets.length > 1) {
+          switcher.classList.remove("hidden");
+          switcher.innerHTML =
+            `<span class="text-xs text-slate-400">تذاكر مرتبطة بالرقم:</span>` +
+            tickets
+              .map(
+                (t) => `
+              <button type="button" onclick="loadTicketByCode('${escapeHtml(t.ticket_code)}')"
+                class="px-3 py-1 rounded-lg text-xs font-bold bg-obsidian-900 border border-white/10 hover:border-ice-400/50 text-ice-300 transition">
+                ${escapeHtml(t.ticket_code)} (${padQueue(t.queue_number)})
+              </button>`
+              )
+              .join("");
+        } else {
+          switcher.classList.add("hidden");
+        }
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    });
+
+    // =========================================================================
+    // Admin Dashboard
+    // =========================================================================
+    async function initAdminView() {
+      const datePicker = document.getElementById("admin-date-picker");
+      if (!datePicker.value) {
+        datePicker.value = new Date().toISOString().slice(0, 10);
+      }
+
+      if (!state.adminToken) {
+        showAdminLogin();
+        return;
+      }
+
+      try {
+        const me = await apiFetch("/api/admin/me", { auth: true });
+        state.adminUser = me;
+        showAdminDashboard();
+      } catch (_) {
+        showAdminLogin();
+      }
+    }
+
+    function showAdminLogin() {
+      document.getElementById("admin-login-box").classList.remove("hidden");
+      document.getElementById("admin-dashboard").classList.add("hidden");
+    }
+
+    function showAdminDashboard() {
+      document.getElementById("admin-login-box").classList.add("hidden");
+      document.getElementById("admin-dashboard").classList.remove("hidden");
+      document.getElementById("admin-welcome-line").textContent =
+        `مرحباً ${state.adminUser?.display_name || "المشرف"} — إدارة طابور اليوم وتحديث حالات السيارات`;
+
+      switchAdminTab(state.adminTab);
+      loadAdminBookings();
+      loadAdminServices();
+
+      clearInterval(state.timers.admin);
+      state.timers.admin = setInterval(() => {
+        if (state.view === "admin" && state.adminToken && state.adminTab === "queue") {
+          loadAdminBookings(false);
+        }
+      }, 10000);
+    }
+
+    function clearAdminSession() {
+      state.adminToken = "";
+      state.adminUser = null;
+      localStorage.removeItem("lamaa_admin_token");
+      clearInterval(state.timers.admin);
+      if (state.view === "admin") showAdminLogin();
+    }
+
+    function adminLogout() {
+      clearAdminSession();
+      showToast("تم تسجيل الخروج من لوحة التحكم.", "info");
+    }
+
+    document.getElementById("admin-login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const data = await apiFetch("/api/admin/login", {
+          method: "POST",
+          body: JSON.stringify({
+            username: document.getElementById("admin-username").value.trim(),
+            password: document.getElementById("admin-password").value,
+          }),
+        });
+        state.adminToken = data.token;
+        state.adminUser = data.admin;
+        localStorage.setItem("lamaa_admin_token", data.token);
+        showToast("تم تسجيل الدخول بنجاح!", "success");
+        showAdminDashboard();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    });
+
+    function switchAdminTab(tab) {
+      state.adminTab = tab;
+      ["queue", "services", "settings"].forEach((t) => {
+        document.getElementById(`admin-panel-${t}`).classList.toggle("hidden", t !== tab);
+        const btn = document.getElementById(`atab-${t}`);
+        btn.className =
+          t === tab
+            ? "admin-tab-btn px-4 py-2 rounded-xl text-sm font-bold transition bg-champagne-500/15 text-champagne-300 border border-champagne-500/35"
+            : "admin-tab-btn px-4 py-2 rounded-xl text-sm font-bold transition text-slate-400 hover:text-white hover:bg-white/[0.05]";
+      });
+      if (tab === "services") loadAdminServices();
+      if (tab === "queue") loadAdminBookings();
+    }
+
+    document.getElementById("admin-date-picker").addEventListener("change", () => loadAdminBookings());
+
+    document.querySelectorAll("#admin-status-filters .filter-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.adminFilter = btn.dataset.filter;
+        updateFilterPills();
+        loadAdminBookings();
+      });
+    });
+
+    function updateFilterPills() {
+      document.querySelectorAll("#admin-status-filters .filter-pill").forEach((btn) => {
+        const active = btn.dataset.filter === state.adminFilter;
+        btn.className = active
+          ? "filter-pill px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-ice-400/15 text-ice-300 border border-ice-400/40"
+          : "filter-pill px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-obsidian-800 text-slate-400 border border-white/[0.06] hover:text-white";
+      });
+    }
+
+    async function loadAdminBookings(manual = false) {
+      if (!state.adminToken) return;
+      const dateVal = document.getElementById("admin-date-picker").value || new Date().toISOString().slice(0, 10);
+      const statusParam = state.adminFilter === "all" ? "" : `&status=${encodeURIComponent(state.adminFilter)}`;
+
+      try {
+        const data = await apiFetch(`/api/admin/bookings?date=${encodeURIComponent(dateVal)}${statusParam}`, { auth: true });
+        state.currency = data.currency || state.currency;
+
+        document.getElementById("kpi-waiting").textContent = data.stats.waiting;
+        document.getElementById("kpi-washing").textContent = data.stats.washing;
+        document.getElementById("kpi-ready").textContent = data.stats.ready;
+        document.getElementById("kpi-delivered").textContent = data.stats.delivered;
+        document.getElementById("kpi-revenue").textContent = `${data.stats.revenue} ${state.currency}`;
+
+        // Populate settings form once loaded
+        if (data.branch) {
+          document.getElementById("set-branch-name").value = data.branch.branch_name || "";
+          document.getElementById("set-branch-address").value = data.branch.branch_address || "";
+          document.getElementById("set-working-hours").value = data.branch.working_hours || "";
+          document.getElementById("set-active-bays").value = data.branch.active_bays || 2;
+        }
+
+        renderAdminBookings(data.bookings || []);
+        if (manual) showToast("تم تحديث قائمة الطابور", "info");
+      } catch (err) {
+        if (manual) showToast(err.message, "error");
+      }
+    }
+
+    function renderAdminBookings(bookings) {
+      const container = document.getElementById("admin-bookings-list");
+      if (bookings.length === 0) {
+        container.innerHTML = `
+          <div class="glass-card rounded-2xl p-8 text-center text-sm text-slate-400">
+            لا توجد حجوزات مطابقة لهذا الفلتر في التاريخ المحدد.
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = bookings
+        .map((b) => {
+          const meta = STATUS_META[b.status] || STATUS_META.waiting;
+          let actionsHtml = "";
+
+          if (b.status === "waiting") {
+            actionsHtml = `
+              <button onclick="updateBookingStatus(${b.id}, 'washing')" class="px-3.5 py-2 rounded-xl bg-ice-500/20 hover:bg-ice-500/30 text-ice-300 border border-ice-400/40 text-xs font-extrabold transition">
+                بدء الغسيل
+              </button>
+              <button onclick="updateBookingStatus(${b.id}, 'ready')" class="px-3 py-2 rounded-xl bg-champagne-500/15 hover:bg-champagne-500/25 text-champagne-300 border border-champagne-500/35 text-xs font-bold transition">
+                جاهزة
+              </button>
+              <button onclick="updateBookingStatus(${b.id}, 'cancelled')" class="px-3 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-300 border border-red-500/25 text-xs font-bold transition">
+                إلغاء
+              </button>`;
+          } else if (b.status === "washing") {
+            actionsHtml = `
+              <button onclick="updateBookingStatus(${b.id}, 'ready')" class="px-3.5 py-2 rounded-xl gold-gradient text-obsidian-950 text-xs font-black hover:brightness-110 transition">
+                جاهزة للاستلام
+              </button>
+              <button onclick="updateBookingStatus(${b.id}, 'waiting')" class="px-3 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-slate-300 text-xs font-bold transition">
+                إرجاع للانتظار
+              </button>
+              <button onclick="updateBookingStatus(${b.id}, 'cancelled')" class="px-3 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-300 border border-red-500/25 text-xs font-bold transition">
+                إلغاء
+              </button>`;
+          } else if (b.status === "ready") {
+            actionsHtml = `
+              <button onclick="updateBookingStatus(${b.id}, 'delivered')" class="px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-extrabold transition">
+                تم التسليم ✓
+              </button>
+              <button onclick="updateBookingStatus(${b.id}, 'cancelled')" class="px-3 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-300 border border-red-500/25 text-xs font-bold transition">
+                إلغاء
+              </button>`;
+          } else {
+            actionsHtml = `
+              <button onclick="updateBookingStatus(${b.id}, 'waiting')" class="px-3 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-slate-300 text-xs font-bold transition">
+                إعادة للطابور
+              </button>`;
+          }
+
+          return `
+            <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="flex items-start gap-3.5">
+                <div class="w-14 h-14 rounded-2xl bg-obsidian-900 border border-ice-400/25 flex flex-col items-center justify-center shrink-0">
+                  <span class="text-xl font-black text-ice-400 leading-none">${padQueue(b.queue_number)}</span>
+                  <span class="text-[9px] font-mono text-slate-400 mt-1">${escapeHtml(b.ticket_code)}</span>
+                </div>
+
+                <div class="space-y-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-sm sm:text-base font-extrabold text-white">${escapeHtml(b.car_model)}</span>
+                    <span class="text-xs text-slate-400">(${escapeHtml(b.car_color)})</span>
+                    ${b.plate_number ? `<span class="px-2 py-0.5 rounded bg-white/[0.06] text-[11px] font-bold text-slate-200">${escapeHtml(b.plate_number)}</span>` : ""}
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${meta.badgeClass}">${meta.label}</span>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-300">
+                    <span class="text-champagne-300 font-bold">${escapeHtml(b.service_name)} (${b.service_price} ${escapeHtml(state.currency)})</span>
+                    <span>•</span>
+                    <span>العميل: <strong>${escapeHtml(b.customer_name)}</strong></span>
+                    <span>•</span>
+                    <a href="tel:${escapeHtml(b.customer_phone)}" class="text-ice-400 hover:underline font-mono">${escapeHtml(b.customer_phone)}</a>
+                    <span>•</span>
+                    <span class="text-slate-400">الحضور: ${escapeHtml(b.arrival_time)}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 lg:justify-end">
+                ${actionsHtml}
+                <button onclick="navigateTo('ticket', { ticketCode: '${escapeHtml(b.ticket_code)}' })" class="px-3 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.1] text-slate-300 border border-white/10 text-xs font-bold transition">
+                  التذكرة
+                </button>
+              </div>
+            </div>`;
+        })
+        .join("");
+    }
+
+    async function updateBookingStatus(bookingId, newStatus) {
+      try {
+        await apiFetch(`/api/admin/bookings/${bookingId}/status`, {
+          method: "PATCH",
+          auth: true,
+          body: JSON.stringify({ status: newStatus }),
+        });
+        showToast(`تم تحديث الحالة إلى: ${STATUS_META[newStatus]?.label || newStatus}`, "success");
+        loadAdminBookings();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    // =========================================================================
+    // Admin Services CRUD
+    // =========================================================================
+    async function loadAdminServices() {
+      if (!state.adminToken) return;
+      try {
+        const data = await apiFetch("/api/admin/services", { auth: true });
+        state.currency = data.currency || state.currency;
+        state.adminServices = data.services || [];
+        renderAdminServices();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    function renderAdminServices() {
+      const container = document.getElementById("admin-services-list");
+      container.innerHTML = state.adminServices
+        .map(
+          (svc) => `
+          <div class="glass-card rounded-2xl p-4 flex flex-col justify-between gap-3 ${svc.is_active ? "" : "opacity-60"}">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-extrabold text-white">${escapeHtml(svc.name)}</span>
+                  ${svc.badge ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-champagne-500/15 text-champagne-300">${escapeHtml(svc.badge)}</span>` : ""}
+                  ${!svc.is_active ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-red-500/15 text-red-300">مخفية</span>` : ""}
+                </div>
+                <p class="text-xs text-slate-400 mt-1">${escapeHtml(svc.description)}</p>
+              </div>
+              <div class="text-left shrink-0">
+                <div class="text-base font-black text-champagne-400">${svc.price} ${escapeHtml(state.currency)}</div>
+                <div class="text-xs text-ice-400 font-bold">${svc.duration_minutes} دقيقة</div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-white/[0.06]">
+              <button onclick="editService(${svc.id})" class="px-3 py-1.5 rounded-lg bg-ice-400/15 hover:bg-ice-400/25 text-ice-300 text-xs font-bold transition">
+                تعديل
+              </button>
+              <button onclick="toggleServiceActive(${svc.id}, ${!svc.is_active})" class="px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-slate-200 text-xs font-bold transition">
+                ${svc.is_active ? "إخفاء" : "تفعيل"}
+              </button>
+              <button onclick="deleteService(${svc.id})" class="px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-300 text-xs font-bold transition">
+                حذف
+              </button>
+            </div>
+          </div>`
+        )
+        .join("");
+    }
+
+    function editService(id) {
+      const svc = state.adminServices.find((s) => s.id === id);
+      if (!svc) return;
+      document.getElementById("svc-id").value = svc.id;
+      document.getElementById("svc-name").value = svc.name;
+      document.getElementById("svc-price").value = svc.price;
+      document.getElementById("svc-duration").value = svc.duration_minutes;
+      document.getElementById("svc-desc").value = svc.description || "";
+      document.getElementById("svc-badge").value = svc.badge || "";
+      document.getElementById("svc-active").checked = Boolean(svc.is_active);
+      document.getElementById("service-form-title").textContent = `تعديل الباقة: ${svc.name}`;
+      document.getElementById("svc-submit-btn").textContent = "حفظ التعديلات";
+      document.getElementById("service-cancel-edit").classList.remove("hidden");
+      document.getElementById("service-form").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function resetServiceForm() {
+      document.getElementById("service-form").reset();
+      document.getElementById("svc-id").value = "";
+      document.getElementById("svc-active").checked = true;
+      document.getElementById("service-form-title").textContent = "إضافة باقة غسيل جديدة";
+      document.getElementById("svc-submit-btn").textContent = "إضافة الباقة";
+      document.getElementById("service-cancel-edit").classList.add("hidden");
+    }
+
+    document.getElementById("service-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("svc-id").value;
+      const payload = {
+        name: document.getElementById("svc-name").value.trim(),
+        price: Number(document.getElementById("svc-price").value),
+        duration_minutes: Number(document.getElementById("svc-duration").value),
+        description: document.getElementById("svc-desc").value.trim(),
+        badge: document.getElementById("svc-badge").value.trim(),
+        is_active: document.getElementById("svc-active").checked,
+      };
+
+      try {
+        if (id) {
+          await apiFetch(`/api/admin/services/${id}`, {
+            method: "PUT",
+            auth: true,
+            body: JSON.stringify(payload),
+          });
+          showToast("تم تحديث الباقة بنجاح.", "success");
+        } else {
+          await apiFetch("/api/admin/services", {
+            method: "POST",
+            auth: true,
+            body: JSON.stringify(payload),
+          });
+          showToast("تمت إضافة الباقة الجديدة بنجاح.", "success");
+        }
+        resetServiceForm();
+        loadAdminServices();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    });
+
+    async function toggleServiceActive(id, newActive) {
+      try {
+        await apiFetch(`/api/admin/services/${id}`, {
+          method: "PUT",
+          auth: true,
+          body: JSON.stringify({ is_active: newActive }),
+        });
+        showToast(newActive ? "تم تفعيل الباقة." : "تم إخفاء الباقة.", "info");
+        loadAdminServices();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    async function deleteService(id) {
+      try {
+        const res = await apiFetch(`/api/admin/services/${id}`, {
+          method: "DELETE",
+          auth: true,
+        });
+        showToast(res.message || "تمت العملية.", "info");
+        loadAdminServices();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    document.getElementById("settings-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await apiFetch("/api/admin/settings", {
+          method: "PATCH",
+          auth: true,
+          body: JSON.stringify({
+            branch_name: document.getElementById("set-branch-name").value.trim(),
+            branch_address: document.getElementById("set-branch-address").value.trim(),
+            working_hours: document.getElementById("set-working-hours").value.trim(),
+            active_bays: Number(document.getElementById("set-active-bays").value),
+          }),
+        });
+        showToast("تم حفظ إعدادات الفرع بنجاح.", "success");
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    });
+
+    // =========================================================================
+    // PWA Registration & Install Prompt
+    // =========================================================================
+    let deferredInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById("pwa-install-btn").classList.remove("hidden");
+    });
+
+    document.getElementById("pwa-install-btn").addEventListener("click", async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById("pwa-install-btn").classList.add("hidden");
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      });
+    }
+
+    // =========================================================================
+    // Boot
+    // =========================================================================
+    document.getElementById("footer-year").textContent = new Date().getFullYear();
+    buildArrivalSlots();
+    setupColorChips();
+    updateFilterPills();
+    syncFromLocation();
+  </script>
+</body>
+</html>
